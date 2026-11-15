@@ -1233,7 +1233,7 @@ impl Dimmed {
         if self.enabled {
             match self.alpha {
                 // Calculate alpha based on background and foreground.
-                None => alpha_color_calculate(0.20, 0.61, background, color),
+                None => alpha_color_calculate(background, color, 3.0),
                 // Calculate alpha based on user defined alpha value.
                 Some(a) => alpha_color(color, a),
             }

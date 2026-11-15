@@ -589,17 +589,32 @@ pub fn color_to_hex(color: Color) -> String {
     hex
 }
 
-/// Adjusts the transparency of the foreground color based on the background color's lightness.
 pub fn alpha_color_calculate(
-    min_alpha: f32,
-    max_alpha: f32,
     background: Color,
     foreground: Color,
+    min_contrast: f32,
 ) -> Color {
-    alpha_color(
-        foreground,
-        min_alpha + to_hsl(background).lightness * (max_alpha - min_alpha),
-    )
+    let bg = background.relative_luminance();
+    let fg = foreground.relative_luminance();
+
+    // If fg == bg then foreground.relative_contrast(background) will be 1.0,
+    // and will be caught by this conditional.
+    if foreground.relative_contrast(background) <= min_contrast {
+        return foreground;
+    }
+
+    let target = if fg > bg {
+        min_contrast * (bg + 0.05) - 0.05
+    } else {
+        (bg + 0.05) / min_contrast - 0.05
+    };
+
+    let alpha = (target - bg) / (fg - bg);
+
+    Color {
+        a: alpha.clamp(0.0, 1.0),
+        ..foreground
+    }
 }
 
 const RANDOMIZED_COLOR_CAPACITY: usize = 4096;
